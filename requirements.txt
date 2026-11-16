@@ -1,33 +1,47 @@
-# Milvus Multimodal RAG Requirements
+# 개발 환경(conda env m311)에서 실제로 쓰는 버전.
+# 이 코드는 Gradio 6 API(gr.Timer, launch(css_paths=), gr.Plot(show_label=))를 쓰므로
+# gradio 5 이하에서는 동작하지 않는다.
 
-# Core dependencies
-milvus>=2.3.0  # Milvus Lite (no Docker required)
-pymilvus>=2.3.0
-langchain>=0.1.0
-langchain-community>=0.0.10
-langchain-core>=0.1.0
+# --- 웹 UI / 서버 ---
+gradio==6.6.0
+fastapi==0.133.1
+uvicorn==0.41.0
 
-# Embeddings
-sentence-transformers>=2.2.0
-transformers>=4.30.0
-torch>=2.0.0
-torchvision>=0.15.0
+# --- 벡터 DB ---
+# milvus-lite는 로컬 파일 DB(db/*.db)에 필수이며 pymilvus에 포함되지 않는다.
+pymilvus==2.6.2
+milvus-lite==2.5.1
+# milvus-lite가 pkg_resources를 import하므로 setuptools가 필요하다
+# (pip 전용 venv에는 기본 포함되지 않음)
+setuptools==78.1.1
 
-# LLM providers for answer generation
-openai>=1.0.0
-anthropic>=0.39.0
+# --- 임베딩 / 모델 ---
+sentence-transformers==5.1.1
+transformers==4.56.2
+torch==2.8.0
+peft==0.17.1
 
-# Image processing
-Pillow>=9.5.0
-requests>=2.31.0
+# --- RAG 체인 ---
+langchain-community==0.3.18
+langchain-huggingface==0.3.1
 
-# Utilities
-tqdm>=4.65.0
-numpy>=1.24.0
+# --- LLM ---
+openai==2.29.0
 
-# Web Interface
-gradio>=4.0.0
+# --- 그래프 / 이미지 / 수치 ---
+matplotlib==3.11.0
+numpy==1.26.4
+pillow==11.3.0
 
-# Optional but recommended
-# accelerate>=0.20.0  # For faster model loading
-# bitsandbytes>=0.39.0  # For 8-bit quantization
+# --- 설정 ---
+PyYAML==6.0.3
+
+# --- HTTP ---
+requests==2.32.5
+urllib3==2.5.0
+tqdm==4.67.1
+
+# --- 선택 의존성 (해당 기능을 쓸 때만 설치) ---
+# anthropic>=0.39.0              # llm="anthropic" 경로
+# google-api-python-client>=2.0  # YouTube 수집 (realtime_data, sensor_context)
+# pytest>=8.0                    # tests/ 실행 (런타임에는 불필요)

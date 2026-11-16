@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "thread_id": "synthetic-sample-thread-0001",
+    "started_at": "2026-11-11T09:00:00+09:00",
+    "location": "대한민국",
+    "scenario_time": "2026-11-11T09:15:00+09:00",
+    "question": "지금 주변에 화재가 있나요?",
+    "finished_at": "2026-11-11T09:00:42+09:00",
+    "incident_extracted_at": "2026-11-11T09:00:44+09:00",
+    "incident_count": 3,
+    "geocoded_count": 3,
+    "synthetic": true,
+    "note": "이 파일은 저장소 동작 확인용으로 지어낸 예시입니다. 실제 수집 결과가 아닙니다."
+  },
+  "reports": {
+    "news": "### 예시 기사 (가상)\n1. **[가상] 신촌동 상가 건물에서 연기 발생… 인명피해 없어**\n   - 출처: 예시뉴스 | 2026-11-11 09:14\n   - https://example.invalid/news/1\n2. **[가상] 서대문구, 겨울철 화재 예방 점검 실시**\n   - 출처: 예시뉴스 | 2026-11-11 08:02\n   - https://example.invalid/news/2\n3. **[가상] 마포구 주택가 화재 진압 완료**\n   - 출처: 예시뉴스 | 2026-11-10 22:40\n   - https://example.invalid/news/3\n",
+    "sns": "### 예시 SNS (가상)\n1. 신촌 쪽에서 연기 보인다는 글이 올라옴 (가상 게시물)\n   - https://example.invalid/post/1\n2. 소방차 사이렌 소리 들림 (가상 게시물)\n   - https://example.invalid/post/2\n",
+    "disaster": "### 예시 재난 요약 (가상)\n서대문구 신촌동 인근에서 연기 발생 신고가 접수되었습니다. 이 내용은\n저장소 동작 확인을 위해 지어낸 예시이며 실제 상황이 아닙니다.\n"
+  },
+  "errors": [],
+  "incidents": [
+    {
+      "incident_type": "fire",
+      "location_text": "서울시 서대문구 신촌동 (가상)",
+      "source": "예시뉴스",
+      "summary": "[가상] 상가 건물에서 연기 발생, 인명피해 없음",
+      "confidence": 0.82,
+      "latitude": 37.5598,
+      "longitude": 126.9423
+    },
+    {
+      "incident_type": "fire",
+      "location_text": "서울시 마포구 노고산동 (가상)",
+      "source": "예시뉴스",
+      "summary": "[가상] 주택가 화재 진압 완료",
+      "confidence": 0.67,
+      "latitude": 37.552,
+      "longitude": 126.938
+    },
+    {
+      "incident_type": "fire",
+      "location_text": "서울시 강남구 역삼동 (가상)",
+      "source": "예시뉴스",
+      "summary": "[가상] 사무실 화재 경보 오작동으로 확인",
+      "confidence": 0.41,
+      "latitude": 37.5,
+      "longitude": 127.0365
+    }
+  ]
+}

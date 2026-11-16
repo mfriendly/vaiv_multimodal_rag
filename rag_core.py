@@ -635,6 +635,12 @@ class MilvusLiteRAGV2:
             print("-" * 80)
 
 
+def _get_openai_key() -> str:
+    """비밀 설정 파일(config/secrets.yaml)에서 키를 읽는다."""
+    import secrets_loader
+    return secrets_loader.get("openai_api_key")
+
+
 class AnswerGenerator:
     """LLM 기반 답변 생성기 (OpenAI/Anthropic)"""
     
@@ -647,12 +653,20 @@ class AnswerGenerator:
             model: 모델 이름 (선택사항, 기본값: gpt-4o-mini / claude-sonnet-4-20250514)
         """
         self.llm = llm
+        self.model = model
+        self.client = None
+        
         if llm == "openai":
             from openai import OpenAI
-            self.client = OpenAI()
-            self.model = model or "gpt-4o-mini"
-            logger.info(f"✅ OpenAI client initialized with model: {self.model}")
-        else:
+            api_key = _get_openai_key()
+            if api_key:
+                self.client = OpenAI(api_key=api_key)
+                self.model = model or "gpt-4o-mini"
+                logger.info(f"✅ OpenAI client initialized with model: {self.model}")
+            else:
+                logger.warning("⚠️ OPENAI_API_KEY 환경변수가 설정되지 않았습니다")
+                self.client = None
+        elif llm == "anthropic":
             import anthropic
             self.client = anthropic.Anthropic()
             self.model = model or "claude-sonnet-4-20250514"
@@ -712,6 +726,130 @@ class AnswerGenerator:
             chunks.append(chunk)
             total += len(chunk)
         return "\n\n".join(chunks)
+
+
+class MultimodalAnswerGenerator(AnswerGenerator):
+    """센서 + 텍스트 멀티모달 답변 생성 (OpenAI/Anthropic 기반)"""
+    
+    def __init__(self, llm: str = "openai", model: str = None):
+        """
+        초기화
+        
+        Args:
+            llm: LLM 제공자 ("openai" 또는 "anthropic")
+            model: 모델 이름 (선택사항)
+        """
+        super().__init__(llm=llm, model=model)
+        logger.info("✅ MultimodalAnswerGenerator initialized")
+    
+    def generate_with_sensor(
+        self,
+        query: str,
+        sensor_data: Dict[str, Any],
+        sensor_summary: str,
+        rag_results: List[Dict[str, Any]],
+        max_context_chars: int = 8000
+    ) -> str:
+        """
+        센서 데이터를 포함한 답변 생성
+        
+        Args:
+            query: 사용자 질문
+            sensor_data: 센서 JSON 데이터
+            sensor_summary: 센서 데이터 텍스트 요약
+            rag_results: RAG 검색 결과
+            max_context_chars: 최대 컨텍스트 길이
+        
+        Returns:
+            생성된 답변
+        """
+        rag_context = self._build_context(rag_results, max_context_chars)
+        
+        prompt = f"""다음 정보를 바탕으로 질문에 답변하세요.
+
+질문: {query}
+
+센서 데이터:
+{sensor_summary}
+
+관련 문서:
+{rag_context}
+
+위 정보를 종합하여 구체적이고 실용적인 답변을 제공하세요. 센서 데이터와 관련 문서를 모두 활용하되, 없는 내용은 추측하지 마세요.
+
+답변:"""
+        
+        logger.info(f"Generating answer with sensor data using {self.llm} ({self.model})")
+        
+        if self.llm == "openai":
+            resp = self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return resp.choices[0].message.content
+        else:
+            resp = self.client.messages.create(
+                model=self.model,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return resp.content[0].text
+    
+    def generate_with_social(
+        self,
+        query: str,
+        social_data: Dict[str, Any],
+        social_summary: str,
+        rag_results: List[Dict[str, Any]],
+        max_context_chars: int = 8000
+    ) -> str:
+        """
+        SNS 데이터를 포함한 답변 생성
+        
+        Args:
+            query: 사용자 질문
+            social_data: SNS JSON 데이터
+            social_summary: SNS 데이터 텍스트 요약
+            rag_results: RAG 검색 결과
+            max_context_chars: 최대 컨텍스트 길이
+        
+        Returns:
+            생성된 답변
+        """
+        rag_context = self._build_context(rag_results, max_context_chars)
+        
+        prompt = f"""다음 정보를 바탕으로 질문에 답변하세요.
+
+질문: {query}
+
+SNS 현황 (YouTube/Threads):
+{social_summary}
+
+관련 문서 (재난 매뉴얼/뉴스):
+{rag_context}
+
+위 정보를 종합하여 답변하세요:
+1. SNS에서 감지된 재난 상황을 요약하세요.
+2. 관련 재난 매뉴얼/뉴스에서 대응 방법을 제시하세요.
+3. 현재 상황의 심각도와 권장 행동을 안내하세요.
+
+답변:"""
+        
+        logger.info(f"Generating answer with social data using {self.llm} ({self.model})")
+        
+        if self.llm == "openai":
+            resp = self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return resp.choices[0].message.content
+        else:
+            resp = self.client.messages.create(
+                model=self.model,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return resp.content[0].text
 
 
 if __name__ == "__main__":

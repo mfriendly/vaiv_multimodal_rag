@@ -1,0 +1,133 @@
+/* Gradio 6.6.0에서는 gr.Blocks(css=...)가 무시된다.
+   mount_gradio_app(css_paths=[...])로 전달해야 실제로 브라우저에 도달한다. */
+
+.gradio-container { width: 1100px !important; max-width: 1100px !important; margin: 0 auto !important; }
+footer { display: none !important; }
+.start-btn { font-size: 18px !important; padding: 14px 0 !important; }
+.btn-lg button { font-size: 1.5em !important; }
+#chatbox, #chatbox .message, #chatbox .prose, #chatbox p, #chatbox span, #chatbox li { font-size: 13px !important; line-height: 1.5 !important; }
+
+/* 복사/공유 아이콘 제거. buttons=[]로 이미 꺼지지만, 메시지별 아이콘이 남는 경우를 대비한 방어용.
+   #chatbox 안으로만 한정해 입력 바 버튼에는 영향이 없다. 이미 없으면 아무것도 매치하지 않는다. */
+#chatbox .message-buttons, #chatbox .copy-button, #chatbox button.icon-button { display: none !important; }
+
+/* 대화창 높이 고정: 내용이 늘어도 창은 그대로, 메시지 목록만 내부 스크롤 */
+#chatbox { height: 720px !important; min-height: 720px !important; }
+#chatbox .bubble-wrap, #chatbox > div[class*="bubble"] { overflow-y: auto !important; }
+
+/* ← 설정으로: 폭 고정 240px (기존 120px의 2배). 행이 늘리거나 줄이지 못하게 flex 고정. */
+#back-btn { flex: 0 0 240px !important; width: 240px !important;
+            max-width: 240px !important; min-width: 240px !important; }
+#back-btn button { font-size: 13px !important; padding: 4px 10px !important;
+                   width: 100% !important; min-height: 0 !important; white-space: nowrap !important; }
+
+/* 대화 초기화 = 옆 체크박스와 글자 크기·높이 일치.
+   height:100%는 부모에 확정 높이가 없어 무시되므로, 같은 픽셀 값을 체크박스와 버튼 양쪽에 지정한다. */
+#chat-controls label, #chat-controls span, #chat-controls button { font-size: 14px !important; }
+#chat-controls { align-items: center !important; }
+#chat-controls > * { min-height: 44px !important; }
+#chat-controls label {
+  display: flex !important; align-items: center !important; min-height: 44px !important;
+}
+#chat-controls button {
+  height: 44px !important; min-height: 44px !important;
+  padding: 0 18px !important;
+  box-sizing: border-box !important;
+  width: auto !important; min-width: 0 !important; white-space: nowrap !important;
+}
+
+#alert_banner { background: #fdecea; border: 1px solid #f5c6cb; border-radius: 6px; padding: 8px 12px; }
+.sensor-acc.alert-active button.label-wrap,
+.sensor-acc.alert-active button.label-wrap span,
+.sensor-acc.alert-active .label-wrap span { color: #d32f2f !important; font-weight: 700 !important; }
+.sensor-acc.alert-active { border: 1px solid #f5c6cb !important; }
+
+#news_sns .ns-section { margin-bottom: 10px; }
+#news_sns .ns-h { margin: 6px 0 4px; font-size: 13px; }
+#news_sns .ns-item { margin: 3px 0; }
+#news_sns .ns-item summary { cursor: pointer; font-size: 13px; }
+#news_sns .ns-meta { color: #888; font-size: 11px; }
+#news_sns .ns-body { color: #555; font-size: 12px; margin: 4px 0 6px 12px; }
+#news_sns .ns-empty { color: #888; font-size: 12px; padding: 4px 0; }
+
+/* 말풍선: 아바타 열 제거, 폭 확대, 사용자 우측 / 어시스턴트 좌측 */
+#chatbox .avatar-container, #chatbox .avatar-image { display: none !important; }
+#chatbox .message-row { width: 100% !important; padding-left: 0 !important; }
+#chatbox .message { max-width: 88% !important; }
+#chatbox .message-row.user-row, #chatbox .user-row { justify-content: flex-end !important; }
+#chatbox .message-row.bot-row, #chatbox .bot-row { justify-content: flex-start !important; }
+
+/* 후속 질문: 대화 아래 좁은 컬럼에 세로로 쌓고, 제안처럼 보이게 톤다운 */
+#followups { max-width: 340px; gap: 4px !important; }
+#followups .fup-label { color: #888; font-size: 11px; margin: 2px 0; }
+#followups button {
+  font-size: 12px !important;
+  padding: 5px 10px !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  color: #555 !important;
+  background: transparent !important;
+  border: 1px solid #ddd !important;
+  border-radius: 14px !important;
+  font-weight: 400 !important;
+  min-height: 0 !important;
+}
+#followups button:hover { background: #f5f5f5 !important; border-color: #bbb !important; }
+
+/* 센서 데이터 출처: 상태바 아래 한 줄. 정상/이상 판정과 다른 축이라 색을 겹치지 않게 둔다 */
+#data_source { margin: 2px 0 6px 0 !important; }
+#data_source p {
+  font-size: 11px !important;
+  color: #6b7a8f !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}
+
+/* auto 모드에서 저장본으로 대체됐을 때의 안내 줄 */
+#news_sns .ns-fallback {
+  font-size: 10px; color: #a06000; background: #fdf6e3;
+  border: 1px solid #f0e0b0; border-radius: 4px;
+  padding: 3px 6px; margin-bottom: 5px;
+}
+
+/* 센서 게이지 바: 채널별 가로 트랙 + 안전/위험/긴급 구간 + 현재값 마커 */
+#gauge_panel .gauge-wrap { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px 0; }
+#gauge_panel .gauge-row { font-size: 11px; }
+#gauge_panel .gauge-head {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px;
+}
+#gauge_panel .gauge-label { font-weight: 600; color: #444; }
+#gauge_panel .gauge-val { color: #666; font-variant-numeric: tabular-nums; }
+
+#gauge_panel .gauge-track {
+  position: relative; display: flex; height: 10px;
+  border-radius: 5px; overflow: hidden; background: #eee;
+}
+#gauge_panel .gauge-zone { height: 100%; }
+#gauge_panel .zone-safe   { background: #cfe8d4; }
+#gauge_panel .zone-warn   { background: #f7e2b0; }
+#gauge_panel .zone-danger { background: #f2c2c2; }
+/* 결측(-1뿐)일 때: 회색 트랙만, 마커 없음 */
+#gauge_panel .gauge-missing .gauge-zone { background: #e0e0e0; }
+
+#gauge_panel .gauge-marker {
+  position: absolute; top: -2px; width: 3px; height: 14px;
+  border-radius: 2px; transform: translateX(-1.5px); background: #333;
+}
+#gauge_panel .marker-safe   { background: #2e7d32; }
+#gauge_panel .marker-warn   { background: #ef6c00; }
+#gauge_panel .marker-danger { background: #c62828; }
+
+#gauge_panel .gauge-ticks { display: flex; margin-top: 2px; }
+#gauge_panel .gauge-ticks span {
+  font-size: 9px; color: #999; text-align: center; overflow: hidden; white-space: nowrap;
+}
+
+/* 현재 위치 줄: 경보가 아니라 문맥이므로 작고 흐리게 */
+#user_loc { margin: 0 0 6px 0 !important; }
+#user_loc p {
+  color: #888 !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}

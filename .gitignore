@@ -1,33 +1,66 @@
-# Database files
-db/*.db
-db/*.db.lock
+# --- 키 / 자격증명 ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*_api_key*
+*apikey*
+*openai*.txt
+*kakao*.txt
 
-# Python cache
+# --- 내부 엔드포인트 설정 ---
+endpoint.json
+endpoint.json.bak
+endpoint_sns.json
+
+# --- 데이터 ---
+# 데이터 디렉터리는 내용 전체를 제외하고, 합성 예시 파일만 예외로 되살린다.
+# 디렉터리 자체(sensor_data/)가 아니라 그 안(sensor_data/*)을 제외해야
+# 아래 ! 예외가 동작한다.
+sensor_data/*
+!sensor_data/sample.jsonl
+
+collection_snapshots/*
+!collection_snapshots/collection_sample_synthetic.json
+
+db/
+models/
+output_e1_full/
+data/
+news_fixture*.json
+*_probe*.json
+
+# 과거 저장소가 이미지 커밋으로 6.7GB까지 커진 적이 있다.
+# 데이터 디렉터리 밖에 이미지를 두더라도 실수로 커밋되지 않게 한 겹 더 막는다.
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.npy
+*.npz
+*.pt
+*.pth
+*.mp4
+*.avi
+
+# --- 실행 산출물 ---
+tmp/
+logs/
+*.log
+.gradio/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-
-# Virtual environments
-venv/
-env/
-ENV/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Jupyter
+*.py[cod]
+*.so
 .ipynb_checkpoints/
 
-# OS
+# --- 환경 ---
+.venv/
+venv/
+env/
 .DS_Store
-Thumbs.db
 
-# Legacy (optional - uncomment if you want to ignore legacy folder)
-# _legacy/
-data/news/01_disaster_Fire_3years.json
+# --- 비밀 설정 ---
+config/secrets.yaml
