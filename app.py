@@ -56,7 +56,7 @@ import gradio as gr
 from searcher import USER_PROFILES, get_user_context, GradioSearcher
 from answer_generator import (
     ThreeLayerAnswerGenerator, _mock_stepwise_answer,
-    SYSTEM_EVENTS,
+    SYSTEM_EVENTS, content_to_text,
 )
 from sensor_context import (
     gather_realtime_context, format_realtime_context_for_prompt,
@@ -997,6 +997,8 @@ def _generate_answer(query: str, mode: str, user_id: str, data_source: str,
                      use_realtime: bool, scenario_key: str,
                      llm_choice: str, history: list,
                      fired_events: list, image_path: Optional[str] = None) -> str:
+    # 시나리오 기본 이미지로 채우기 전에 판정한다. 이후 image_path만으로는 사용자 사진과 구분할 수 없다.
+    user_uploaded = image_path is not None
     user_info = get_user_context(user_id)
     distance_ctx = _build_distance_context(user_id, scenario_key)
     if distance_ctx:
@@ -1012,7 +1014,7 @@ def _generate_answer(query: str, mode: str, user_id: str, data_source: str,
 
     situation_hint = _get_alert_context(scenario_key)
     if not situation_hint:
-        situation_hint = next((m.get("content", "") for m in history if m.get("role") == "user"), "")
+        situation_hint = next((content_to_text(m.get("content")) for m in history if m.get("role") == "user"), "")
     search_query = f"{query} {situation_hint[:200]}".strip() if situation_hint else query
 
     rag_results = []
@@ -1022,11 +1024,10 @@ def _generate_answer(query: str, mode: str, user_id: str, data_source: str,
             rag_results = rag_results + chatbot_searcher.search_by_image(image_path, top_k=3)
 
     sensor_state_note = ""
-    user_has_own_image = bool(image_path and str(image_path).startswith("/tmp/"))
     if data_source == "iot":
         _sd = _last_sensor.get("data")
         if _sd is not None and not _sd.get("metadata", {}).get("anomaly_flag", False):
-            if user_has_own_image:
+            if user_uploaded:
                 # 사용자가 직접 이미지를 올린 경우: 센서 정상 상태를 참고 정보로만 제공,
                 # 이미지 내용도 함께 분석하여 통합 답변 생성
                 sensor_state_note = (
@@ -1070,6 +1071,7 @@ def _generate_answer(query: str, mode: str, user_id: str, data_source: str,
             history=history, scenario_key=scenario_key,
             extra_situation=extra_situation,
             image_path=image_path,
+            user_uploaded=user_uploaded,
         )
 
     return _mock_stepwise_answer(query, mode, user_info)

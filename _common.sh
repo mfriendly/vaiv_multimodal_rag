@@ -2,6 +2,9 @@
 # run_demo_fixed.sh / run_share.sh 공통 블록. 호출 측이 TAG를 설정한 뒤 source 한다.
 # 1) SENSOR_MODE 검증  2) Kakao 키 로딩  3) sensor_probe 함수(호출 측이 원하는 시점에 실행)
 
+# 앱의 시각은 전부 naive datetime.now()라 프로세스 TZ를 따른다. 서버 기본값은 UTC.
+export TZ="${TZ:-Asia/Seoul}"
+
 SENSOR_MODE="${SENSOR_MODE:-jsonl}"
 case "$SENSOR_MODE" in
   jsonl|live) ;;

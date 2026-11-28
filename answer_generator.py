@@ -386,6 +386,36 @@ def build_system_prompt(scenario_key: str, mode: str, user_info: str,
 # History 변환
 # ============================================================
 
+PHOTO_MARKER = "[사진 첨부]"
+USER_PHOTO_NOTE = ("[사용자가 이번 질문에 사진을 첨부했습니다. 사진에서 보이는 것을 먼저 한 문장으로 말하고, "
+                   "그 관찰을 다른 근거와 함께 답에 반영하세요.]")
+
+
+def content_to_text(content) -> str:
+    """채팅 메시지 content -> 텍스트. 파일·이미지 파트는 그 자리에 PHOTO_MARKER로 남긴다
+    (사진 자체는 image_path로 이번 턴에만 간다). Gradio 6은 왕복 후 content를
+    [{"text": ..., "type": "text"}, {"file": ..., "type": "file"}] 로 돌려준다."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        raise ValueError(f"알 수 없는 메시지 content 형식: {type(content).__name__}")
+    texts = []
+    for part in content:
+        if isinstance(part, str):
+            texts.append(part)
+        elif isinstance(part, dict) and part.get("type") == "text":
+            texts.append(part["text"])
+        elif isinstance(part, dict) and (part.get("type") == "file" or ("path" in part and "type" not in part)):
+            texts.append(PHOTO_MARKER)
+        elif isinstance(part, dict):
+            raise ValueError(f"알 수 없는 메시지 파트 형식: keys={sorted(part)}")
+        else:
+            raise ValueError(f"알 수 없는 메시지 파트 형식: {type(part).__name__}")
+    return "\n".join(texts)
+
+
 def _convert_history(history: List[Dict[str, str]]) -> List[Dict[str, str]]:
     if not history:
         return []
@@ -393,10 +423,8 @@ def _convert_history(history: List[Dict[str, str]]) -> List[Dict[str, str]]:
     result = []
     for m in trimmed:
         role = m.get("role")
-        content = m.get("content", "")
-        if isinstance(content, list):
-            content = " ".join(str(c) for c in content)
-        if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+        content = content_to_text(m.get("content"))
+        if role in ("user", "assistant") and content.strip():
             result.append({"role": role, "content": content})
     return result
 
@@ -472,6 +500,7 @@ class ThreeLayerAnswerGenerator(AnswerGenerator):
         extra_situation: str = "",
         max_context_chars: int = 6000,
         image_path: Optional[str] = None,
+        user_uploaded: bool = False,
     ) -> str:
         if self.client is None:
             return _mock_stepwise_answer(query, mode, user_info)
@@ -479,6 +508,8 @@ class ThreeLayerAnswerGenerator(AnswerGenerator):
         system_content = build_system_prompt(scenario_key, mode, user_info, extra_situation)
         rag_context = self._build_context(rag_results, max_context_chars)
         user_content = self._build_user_content(query, rag_context, realtime_context)
+        if user_uploaded:
+            user_content = f"{USER_PHOTO_NOTE}\n{user_content}"
         history_messages = _convert_history(history)
 
         return self._call_llm(system_content, history_messages, user_content, image_path=image_path)
@@ -511,16 +542,10 @@ class ThreeLayerAnswerGenerator(AnswerGenerator):
         system_prompt = build_system_prompt(scenario_key, mode, user_info, extra_situation)
         rag_context = self._build_context(rag_results, max_context_chars)
 
-        def _content_str(c):
-            if isinstance(c, str): return c[:300]
-            if isinstance(c, list):
-                return " ".join("[이미지]" if isinstance(x, dict) else str(x)[:200] for x in c)[:300]
-            return "[이미지]"
-
         parts = [f"질문/상황: {query}"]
         if history:
             history_text = "\n".join(
-                f"{'사용자' if m['role']=='user' else '챗봇'}: {_content_str(m['content'])}"
+                f"{'사용자' if m['role']=='user' else '챗봇'}: {content_to_text(m['content'])[:300]}"
                 for m in history[-10:]
             )
             parts.insert(0, f"=== 이전 대화 ===\n{history_text}\n===")
